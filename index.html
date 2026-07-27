@@ -279,13 +279,14 @@ const QUESTIONS = [
    opts:["Conectar emocionalmente con el lector mostrando que entiendes su situación actual, antes de presentar la solución","Explicar las características técnicas del producto","Mostrar el precio con descuento","Listar los términos y condiciones"], correct:0},
 ];
 
-const PASS_THRESHOLD = 0.7; // 70% → 14/20
+const MIN_CORRECT = 17; // deben acertar al menos 17 de 20 para aprobar
 
 let state = {
   step: 0,
   data: {
     nombre:"", email:"",
     ans: Array(QUESTIONS.length).fill(null),
+    qPage: 0,
     completoModulos: null,
     hizoTareas: null,
     preparacion: null,
@@ -344,10 +345,26 @@ function nextFromDatos(){
   render();
 }
 
+const QUESTIONS_PER_SLIDE = 2;
+const TOTAL_SLIDES = Math.ceil(QUESTIONS.length / QUESTIONS_PER_SLIDE); // 10
+
 function renderCuestionario(){
+  const start = state.data.qPage * QUESTIONS_PER_SLIDE;
+  const slideQuestions = QUESTIONS.slice(start, start + QUESTIONS_PER_SLIDE);
+
+  let dots = `<div class="progress" style="margin-bottom:22px;">`;
+  for(let i=0;i<TOTAL_SLIDES;i++){
+    const filled = i <= state.data.qPage ? '100%' : '0%';
+    dots += `<span><i style="width:${filled}"></i></span>`;
+  }
+  dots += `</div>`;
+
   let html = `<p class="step-label">Cuestionario de conocimientos</p>
-  <p class="step-hint">Paso 2 de ${totalSteps} · ${QUESTIONS.length} preguntas</p>`;
-  QUESTIONS.forEach((item, qi) => {
+  <p class="step-hint">Pregunta ${start+1}-${Math.min(start+QUESTIONS_PER_SLIDE, QUESTIONS.length)} de ${QUESTIONS.length} · Slide ${state.data.qPage+1} de ${TOTAL_SLIDES}</p>`;
+  html += dots;
+
+  slideQuestions.forEach((item, idx) => {
+    const qi = start + idx;
     html += `<div class="q"><p class="qtext">${qi+1}. ${item.q}</p>`;
     item.opts.forEach((opt, oi) => {
       const sel = state.data.ans[qi] === oi ? 'selected' : '';
@@ -356,10 +373,11 @@ function renderCuestionario(){
     });
     html += `</div>`;
   });
-  html += `<p class="err" id="err">Responde todas las preguntas para continuar.</p>
+
+  html += `<p class="err" id="err">Responde ambas preguntas para continuar.</p>
     <div class="nav">
-      <button class="btn ghost" onclick="state.step=0;render()">Atrás</button>
-      <button class="btn" onclick="nextFromCuestionario()">Continuar</button>
+      <button class="btn ghost" onclick="prevSlide()">Atrás</button>
+      <button class="btn" onclick="nextFromCuestionario()">${state.data.qPage === TOTAL_SLIDES-1 ? 'Continuar' : 'Siguiente'}</button>
     </div>`;
   app.innerHTML = html;
 }
@@ -367,12 +385,26 @@ function selectAns(qi, oi){
   state.data.ans[qi] = oi;
   render();
 }
+function prevSlide(){
+  if(state.data.qPage > 0){
+    state.data.qPage--;
+  } else {
+    state.step = 0;
+  }
+  render();
+}
 function nextFromCuestionario(){
-  if(state.data.ans.includes(null)){
+  const start = state.data.qPage * QUESTIONS_PER_SLIDE;
+  const slice = state.data.ans.slice(start, start + QUESTIONS_PER_SLIDE);
+  if(slice.includes(null)){
     document.getElementById('err').style.display = 'block';
     return;
   }
-  state.step = 2;
+  if(state.data.qPage < TOTAL_SLIDES - 1){
+    state.data.qPage++;
+  } else {
+    state.step = 2;
+  }
   render();
 }
 
@@ -424,7 +456,7 @@ function calcScore(){
 function submitAndRender(){
   const score = calcScore();
   const requisitosOk = state.data.completoModulos === true && state.data.hizoTareas === true;
-  const aprobado = requisitosOk && score.pct >= PASS_THRESHOLD;
+  const aprobado = requisitosOk && score.correct >= MIN_CORRECT;
 
   const ahora = new Date();
   const fechaEvaluacion = ahora.toLocaleDateString('es-PE', {day:'2-digit', month:'2-digit', year:'numeric'});
@@ -455,7 +487,7 @@ function submitAndRender(){
 }
 
 function renderResultado(score, aprobado){
-  if(score === undefined){ score = calcScore(); aprobado = state.data.completoModulos && state.data.hizoTareas && score.pct >= PASS_THRESHOLD; }
+  if(score === undefined){ score = calcScore(); aprobado = state.data.completoModulos && state.data.hizoTareas && score.correct >= MIN_CORRECT; }
   const checkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="${aprobado?'#8FBFA9':'#E29280'}" stroke-width="2"><path d="${aprobado? 'M20 6L9 17l-5-5':'M18 6L6 18M6 6l12 12'}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   app.innerHTML = `
     <div class="result">
@@ -463,11 +495,22 @@ function renderResultado(score, aprobado){
       <span class="score-tag ${aprobado?'pass':'fail'}">${aprobado ? 'Requisitos cumplidos' : 'Aún no cumples el mínimo'}</span>
       <h2>${aprobado ? '¡Felicidades, '+state.data.nombre.split(' ')[0]+'!' : 'Casi lo logras, '+state.data.nombre.split(' ')[0]}</h2>
       <p>${aprobado
-        ? 'Tus respuestas confirman tu aprendizaje del programa. Tu solicitud fue registrada y el equipo de Activos Xpress te enviará el certificado a tu correo en los próximos días.'
-        : 'Obtuviste ' + score.correct + ' de ' + score.total + ' respuestas correctas, y necesitamos que se cumplan los requisitos de módulos y tareas completadas. Te invitamos a repasar el contenido y volver a intentarlo.'}
+        ? 'Tus respuestas confirman tu aprendizaje del programa. Tu solicitud fue registrada y en un máximo de 48 horas recibirás tu certificado de finalización al correo que registraste: <strong>' + state.data.email + '</strong>.'
+        : 'Obtuviste ' + score.correct + ' de ' + score.total + ' respuestas correctas. Para aprobar necesitas al menos ' + MIN_CORRECT + '/' + score.total + ' correctas, además de haber completado los módulos y las tareas. Te invitamos a repasar el contenido y volver a intentarlo.'}
       </p>
+      ${aprobado ? '' : '<div class="nav" style="justify-content:center;"><button class="btn" onclick="retryQuiz()">Volver a intentar</button></div>'}
     </div>
   `;
+}
+function retryQuiz(){
+  state.data.ans = Array(QUESTIONS.length).fill(null);
+  state.data.qPage = 0;
+  state.data.completoModulos = null;
+  state.data.hizoTareas = null;
+  state.data.preparacion = null;
+  state.data.testimonio = "";
+  state.step = 1;
+  render();
 }
 
 render();
