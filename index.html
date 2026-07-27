@@ -232,7 +232,7 @@
 
 <script>
 /* ============ CONFIGURA ESTA URL DESPUÉS DE DESPLEGAR EL APPS SCRIPT ============ */
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJzG8jr55H-VgAZwpdPxWnaPGwwFaoO4sjGte1qn8e3dCF8VAdeeHTZAJTqXFyXi0Mw/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfbakJu6p0KLTdn9ScppbRwfkAD_WbuIAhWPPk9v3Bz2-0vrhrFLh-fi1J54GzxSxMnw/exec";
 /* =================================================================================== */
 
 /* Banco de preguntas final — 20 preguntas, una sola lista para todos los estudiantes */
@@ -287,8 +287,6 @@ let state = {
     nombre:"", email:"",
     ans: Array(QUESTIONS.length).fill(null),
     qPage: 0,
-    completoModulos: null,
-    hizoTareas: null,
     preparacion: null,
     testimonio: ""
   }
@@ -412,16 +410,6 @@ function renderCumplimiento(){
   app.innerHTML = `
     <p class="step-label">Cumplimiento y cierre</p>
     <p class="step-hint">Paso 3 de ${totalSteps}</p>
-    <label class="field">¿Completaste todos los módulos del curso?</label>
-    <div class="yn">
-      <button class="${state.data.completoModulos===true?'sel':''}" onclick="setYN('completoModulos',true)">Sí</button>
-      <button class="${state.data.completoModulos===false?'sel':''}" onclick="setYN('completoModulos',false)">No</button>
-    </div>
-    <label class="field">¿Realizaste las actividades/tareas prácticas asignadas?</label>
-    <div class="yn">
-      <button class="${state.data.hizoTareas===true?'sel':''}" onclick="setYN('hizoTareas',true)">Sí</button>
-      <button class="${state.data.hizoTareas===false?'sel':''}" onclick="setYN('hizoTareas',false)">No</button>
-    </div>
     <label class="field">Del 1 al 10, ¿qué tan preparado/a te sientes para aplicar lo aprendido?</label>
     <div class="scale">
       ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${state.data.preparacion===n?'sel':''}" onclick="setScale(${n})">${n}</button>`).join('')}
@@ -435,11 +423,10 @@ function renderCumplimiento(){
     </div>
   `;
 }
-function setYN(field, val){ state.data[field] = val; render(); }
 function setScale(n){ state.data.preparacion = n; render(); }
 function nextFromCumplimiento(){
   state.data.testimonio = document.getElementById('testimonio').value.trim();
-  if(state.data.completoModulos===null || state.data.hizoTareas===null || state.data.preparacion===null || !state.data.testimonio){
+  if(state.data.preparacion===null || !state.data.testimonio){
     document.getElementById('err').style.display = 'block';
     return;
   }
@@ -455,8 +442,7 @@ function calcScore(){
 
 function submitAndRender(){
   const score = calcScore();
-  const requisitosOk = state.data.completoModulos === true && state.data.hizoTareas === true;
-  const aprobado = requisitosOk && score.correct >= MIN_CORRECT;
+  const aprobado = score.correct >= MIN_CORRECT;
 
   const ahora = new Date();
   const fechaEvaluacion = ahora.toLocaleDateString('es-PE', {day:'2-digit', month:'2-digit', year:'numeric'});
@@ -468,8 +454,6 @@ function submitAndRender(){
     email: state.data.email,
     puntaje: `${score.correct}/${score.total}`,
     porcentaje: Math.round(score.pct*100)+'%',
-    completoModulos: state.data.completoModulos ? 'Sí' : 'No',
-    hizoTareas: state.data.hizoTareas ? 'Sí' : 'No',
     preparacion: state.data.preparacion,
     testimonio: state.data.testimonio,
     resultado: aprobado ? 'APROBADO' : 'NO APROBADO'
@@ -487,7 +471,7 @@ function submitAndRender(){
 }
 
 function renderResultado(score, aprobado){
-  if(score === undefined){ score = calcScore(); aprobado = state.data.completoModulos && state.data.hizoTareas && score.correct >= MIN_CORRECT; }
+  if(score === undefined){ score = calcScore(); aprobado = score.correct >= MIN_CORRECT; }
   const checkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="${aprobado?'#8FBFA9':'#E29280'}" stroke-width="2"><path d="${aprobado? 'M20 6L9 17l-5-5':'M18 6L6 18M6 6l12 12'}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   app.innerHTML = `
     <div class="result">
@@ -496,7 +480,7 @@ function renderResultado(score, aprobado){
       <h2>${aprobado ? '¡Felicidades, '+state.data.nombre.split(' ')[0]+'!' : 'Casi lo logras, '+state.data.nombre.split(' ')[0]}</h2>
       <p>${aprobado
         ? 'Tus respuestas confirman tu aprendizaje del programa. Tu solicitud fue registrada y en un máximo de 48 horas recibirás tu certificado de finalización al correo que registraste: <strong>' + state.data.email + '</strong>.'
-        : 'Obtuviste ' + score.correct + ' de ' + score.total + ' respuestas correctas. Para aprobar necesitas al menos ' + MIN_CORRECT + '/' + score.total + ' correctas, además de haber completado los módulos y las tareas. Te invitamos a repasar el contenido y volver a intentarlo.'}
+        : 'Obtuviste ' + score.correct + ' de ' + score.total + ' respuestas correctas. Para aprobar necesitas al menos ' + MIN_CORRECT + '/' + score.total + ' correctas. Te invitamos a repasar el contenido y volver a intentarlo.'}
       </p>
       ${aprobado ? '' : '<div class="nav" style="justify-content:center;"><button class="btn" onclick="retryQuiz()">Volver a intentar</button></div>'}
     </div>
@@ -505,8 +489,6 @@ function renderResultado(score, aprobado){
 function retryQuiz(){
   state.data.ans = Array(QUESTIONS.length).fill(null);
   state.data.qPage = 0;
-  state.data.completoModulos = null;
-  state.data.hizoTareas = null;
   state.data.preparacion = null;
   state.data.testimonio = "";
   state.step = 1;
