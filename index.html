@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificado Activos Xpress — Evaluación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12162B;
+    --navy:#1B2140;
+    --navy-deep:#0F1329;
+    --paper:#F5F3EE;
+    --gold:#C9A24B;
+    --gold-soft:#E4CE94;
+    --sage:#4C7A69;
+    --clay:#B8543E;
+    --line: rgba(245,243,238,0.14);
+    --radius: 14px;
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    background:
+      radial-gradient(circle at 15% -10%, rgba(201,162,75,0.12), transparent 45%),
+      var(--navy-deep);
+    color:var(--paper);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px 80px;
+  }
+  .wrap{width:100%; max-width:640px;}
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:32px;
+    line-height:1.15;
+    margin:0 0 6px;
+  }
+  .sub{
+    color:rgba(245,243,238,0.65);
+    font-size:15px;
+    margin:0 0 32px;
+    line-height:1.5;
+  }
+  .progress{
+    display:flex;
+    gap:6px;
+    margin-bottom:28px;
+  }
+  .progress span{
+    flex:1;
+    height:3px;
+    border-radius:3px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .progress span i{
+    display:block;
+    height:100%;
+    width:0%;
+    background:var(--gold);
+    transition:width .4s ease;
+  }
+  .card{
+    background:rgba(245,243,238,0.03);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+  }
+  .step-label{
+    font-family:var(--serif);
+    font-size:20px;
+    font-weight:600;
+    margin:0 0 4px;
+    color:var(--paper);
+  }
+  .step-hint{
+    font-size:13px;
+    color:rgba(245,243,238,0.5);
+    margin:0 0 20px;
+  }
+  label.field{
+    display:block;
+    font-size:13px;
+    color:rgba(245,243,238,0.6);
+    margin:0 0 6px;
+  }
+  input[type=text], input[type=email], input[type=date], textarea, select{
+    width:100%;
+    background:rgba(245,243,238,0.05);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 14px;
+    color:var(--paper);
+    font-family:var(--sans);
+    font-size:15px;
+    margin-bottom:18px;
+    outline:none;
+    transition:border-color .2s;
+  }
+  input:focus, textarea:focus, select:focus{border-color:var(--gold);}
+  textarea{resize:vertical; min-height:80px;}
+  .q{margin-bottom:24px;}
+  .q p.qtext{
+    font-size:15.5px;
+    line-height:1.45;
+    margin:0 0 12px;
+    font-weight:500;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:8px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:hover{border-color:rgba(201,162,75,0.5);}
+  .opt.selected{border-color:var(--gold); background:rgba(201,162,75,0.08);}
+  .opt input{margin-top:3px;}
+  .opt span{font-size:14.5px; line-height:1.4;}
+  .scale{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px;}
+  .scale button{
+    width:38px; height:38px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--paper);
+    font-family:var(--sans);
+    cursor:pointer;
+  }
+  .scale button.sel{background:var(--gold); color:var(--navy-deep); border-color:var(--gold); font-weight:700;}
+  .yn{display:flex; gap:10px; margin-bottom:18px;}
+  .yn button{
+    flex:1; padding:11px; border-radius:8px; border:1px solid var(--line);
+    background:transparent; color:var(--paper); font-family:var(--sans); font-size:14px; cursor:pointer;
+  }
+  .yn button.sel{background:var(--gold); color:var(--navy-deep); border-color:var(--gold); font-weight:600;}
+  .nav{display:flex; justify-content:space-between; margin-top:26px; gap:12px;}
+  button.btn{
+    font-family:var(--sans);
+    font-size:14.5px;
+    font-weight:600;
+    padding:12px 22px;
+    border-radius:8px;
+    border:1px solid var(--gold);
+    background:var(--gold);
+    color:var(--navy-deep);
+    cursor:pointer;
+    transition:opacity .15s;
+  }
+  button.btn.ghost{
+    background:transparent;
+    color:var(--paper);
+    border-color:var(--line);
+  }
+  button.btn:disabled{opacity:.35; cursor:not-allowed;}
+  .err{color:var(--clay); font-size:13px; margin:-10px 0 14px; display:none;}
+
+  /* result */
+  .result{text-align:center; padding:20px 8px;}
+  .seal{
+    width:110px; height:110px;
+    margin:0 auto 22px;
+    border-radius:50%;
+    border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    animation:stampIn .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  .seal::before{
+    content:'';
+    position:absolute; inset:8px;
+    border:1px dashed var(--gold-soft);
+    border-radius:50%;
+  }
+  .seal svg{width:42px; height:42px;}
+  @keyframes stampIn{
+    0%{transform:scale(2.2) rotate(-8deg); opacity:0;}
+    100%{transform:scale(1) rotate(0); opacity:1;}
+  }
+  .result h2{font-family:var(--serif); font-size:26px; margin:0 0 10px;}
+  .result p{color:rgba(245,243,238,0.7); font-size:14.5px; line-height:1.6; max-width:420px; margin:0 auto 22px;}
+  .score-tag{
+    display:inline-block;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:6px 14px;
+    border-radius:20px;
+    margin-bottom:18px;
+    font-weight:600;
+  }
+  .score-tag.pass{background:rgba(76,122,105,0.18); color:#8FBFA9; border:1px solid rgba(76,122,105,0.4);}
+  .score-tag.fail{background:rgba(184,84,62,0.15); color:#E29280; border:1px solid rgba(184,84,62,0.4);}
+  .hidden{display:none !important;}
+  .foot-note{font-size:12px; color:rgba(245,243,238,0.35); text-align:center; margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Activos Xpress · Evaluación de cierre</div>
+  <h1>Solicita tu certificado</h1>
+  <p class="sub">Responde este cuestionario para validar tu aprendizaje y solicitar tu certificado de finalización.</p>
+
+  <div class="progress" id="progressBar"></div>
+
+  <div class="card">
+    <div id="app"></div>
+  </div>
+
+  <p class="foot-note">Activos Xpress · Sinergia Digital</p>
+</div>
+
+<script>
+/* ============ CONFIGURA ESTA URL DESPUÉS DE DESPLEGAR EL APPS SCRIPT ============ */
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDJzG8jr55H-VgAZwpdPxWnaPGwwFaoO4sjGte1qn8e3dCF8VAdeeHTZAJTqXFyXi0Mw/exec";
+/* =================================================================================== */
+
+/* Banco de preguntas final — 20 preguntas, una sola lista para todos los estudiantes */
+const QUESTIONS = [
+  {q:"¿Cuál es la diferencia principal entre ser Productor y ser Afiliado dentro del ecosistema AX?",
+   opts:["El Productor crea el producto digital; el Afiliado promociona productos de otros a cambio de comisión","Son exactamente lo mismo","El Afiliado necesita crear un producto propio","El Productor no puede usar anuncios pagados"], correct:0},
+  {q:"¿Qué es un \"avatar\" en el contexto de marketing digital?",
+   opts:["Una imagen de perfil en redes sociales","El perfil detallado del cliente ideal: sus dolores, deseos y objeciones","Un tipo de anuncio en Meta Ads","El logo de la marca"], correct:1},
+  {q:"¿Cuál es el propósito principal de un embudo de ventas (funnel)?",
+   opts:["Decorar la página de ventas","Guiar al prospecto paso a paso desde que te conoce hasta que compra","Reemplazar el servicio al cliente","Aumentar seguidores en redes"], correct:1},
+  {q:"¿Qué elemento es indispensable en una oferta irresistible?",
+   opts:["Precio bajo únicamente","Valor percibido claramente superior al precio, con beneficios específicos y diferenciados","Muchas páginas de venta","Un solo bono"], correct:1},
+  {q:"¿Cuál es el orden correcto de las etapas de un embudo de venta directa?",
+   opts:["Venta → Tráfico → Lead → Anuncio","Anuncio → Página de captura → Compra","Contenido orgánico → Seguidores → DM → Venta","Elegir Producto → embudo → tráfico → venta"], correct:3},
+  {q:"Si un prospecto llega al embudo pero no compra, ¿qué estrategia aprendiste en AX para recuperarlo?",
+   opts:["Ignorarlo, ya que si no compró no es tu cliente","Publicar más contenido orgánico y esperar","Usar retargeting con anuncios dirigidos a quienes ya visitaron la página o iniciaron pago pero no compraron aún","Bajar el precio del producto automáticamente"], correct:2},
+  {q:"¿Cuál es la diferencia entre tráfico frío y tráfico caliente?",
+   opts:["El frío viene de Google y el caliente de Instagram","El frío son personas que no te conocen; el caliente son personas que ya tuvieron contacto con tu marca o contenido","El frío es orgánico y el caliente es de pago","No hay diferencia relevante para el embudo"], correct:1},
+  {q:"¿Cuál es la plataforma de tráfico pago que se trabaja en Activos Xpress?",
+   opts:["Google Ads","TikTok Ads","Meta Ads (Facebook e Instagram)","Pinterest Ads"], correct:2},
+  {q:"¿Qué es el copywriting y por qué es importante en el embudo de AX?",
+   opts:["Es el diseño gráfico de los anuncios","Es la habilidad de escribir textos que persuaden y generan acción en el lector","Es la edición de videos para redes sociales","Es el proceso de programar un sitio web"], correct:1},
+  {q:"¿Cuál es el objetivo de una campaña de conversión en Meta Ads?",
+   opts:["Conseguir más seguidores en Instagram","Generar compras o acciones específicas dentro del embudo","Aumentar el número de visualizaciones de un video","Enviar mensajes directos automáticos"], correct:1},
+  {q:"¿Qué es el píxel de Meta y para qué sirve?",
+   opts:["Un filtro de Instagram para mejorar fotos","Un código que se instala en tu página para rastrear el comportamiento de los visitantes y optimizar los anuncios","El tamaño recomendado para las imágenes de los anuncios","El nombre del algoritmo de Facebook"], correct:1},
+  {q:"Antes de lanzar campañas, ¿qué debe estar funcionando correctamente?",
+   opts:["El embudo (página de captura y/o página de ventas)","Tu cuenta de Instagram con al menos 10,000 seguidores","El producto configurado en la plataforma de pago","El píxel instalado y verificado los eventos"], correct:3},
+  {q:"¿Cuál es la diferencia principal entre el camino de Afiliado y el de Productor AX?",
+   opts:["El afiliado vende en redes sociales y el productor en Google","El afiliado vende el producto de otra persona y gana una comisión; el productor crea y vende su propio producto","El productor necesita más seguidores que el afiliado","No hay diferencia, los dos caminos son iguales"], correct:1},
+  {q:"Si lanzas tu embudo y los primeros días no tienes ventas, ¿cuál es la actitud correcta según lo aprendido en AX?",
+   opts:["Pausar todo y empezar desde cero con otro producto","Analizar los datos del embudo, identificar en qué etapa se pierden los prospectos y hacer ajustes","Aumentar el presupuesto de anuncios inmediatamente","Cambiar la plataforma de tráfico pago"], correct:1},
+  {q:"¿Qué significa CPM?",
+   opts:["Costo Por Mil impresiones — lo que pagas cada 1,000 veces que se muestra tu anuncio","Costo Por Mensaje","Clics Por Minuto","Cantidad de Publicaciones Mensuales"], correct:0},
+  {q:"¿Qué mide el CPC (Costo Por Clic)?",
+   opts:["Cuánto pagas en promedio por cada clic que recibe tu anuncio","Cuánto cuesta crear el anuncio","El costo total de la campaña","El número de conversiones"], correct:0},
+  {q:"¿Qué indica el CTR (Click Through Rate) de un anuncio?",
+   opts:["El porcentaje de personas que vieron tu anuncio y le dieron clic (clics ÷ impresiones)","El total de clics acumulados","El costo por clic","El número de personas alcanzadas"], correct:0},
+  {q:"¿Qué mide el ROAS (Return On Ad Spend)?",
+   opts:["Cuántos ingresos generaste por cada unidad de moneda invertida en anuncios","El retorno total de la empresa en el mes","El costo por clic ajustado","El número de anuncios activos"], correct:0},
+  {q:"En copy persuasivo, ¿qué es una \"llamada a la acción\" (CTA)?",
+   opts:["La frase o botón que le dice explícitamente al lector qué hacer a continuación (ej. \"Compra ahora\", \"Regístrate\")","El título principal de la página","Un tipo de anuncio en Meta Ads","La sección de preguntas frecuentes"], correct:0},
+  {q:"¿Cuál es la función del bloque de \"dolor/problema\" en una página de ventas?",
+   opts:["Conectar emocionalmente con el lector mostrando que entiendes su situación actual, antes de presentar la solución","Explicar las características técnicas del producto","Mostrar el precio con descuento","Listar los términos y condiciones"], correct:0},
+];
+
+const PASS_THRESHOLD = 0.7; // 70% → 14/20
+
+let state = {
+  step: 0,
+  data: {
+    nombre:"", email:"",
+    ans: Array(QUESTIONS.length).fill(null),
+    completoModulos: null,
+    hizoTareas: null,
+    preparacion: null,
+    testimonio: ""
+  }
+};
+
+const totalSteps = 4; // datos, cuestionario, cumplimiento, resultado
+const app = document.getElementById('app');
+const progressBar = document.getElementById('progressBar');
+
+function renderProgress(){
+  progressBar.innerHTML = "";
+  for(let i=0;i<totalSteps;i++){
+    const span = document.createElement('span');
+    const fill = document.createElement('i');
+    fill.style.width = i < state.step ? '100%' : (i === state.step ? '50%' : '0%');
+    span.appendChild(fill);
+    progressBar.appendChild(span);
+  }
+}
+
+function render(){
+  renderProgress();
+  if(state.step === 0) renderDatos();
+  else if(state.step === 1) renderCuestionario();
+  else if(state.step === 2) renderCumplimiento();
+  else renderResultado();
+}
+
+function renderDatos(){
+  app.innerHTML = `
+    <p class="step-label">Tus datos</p>
+    <p class="step-hint">Paso 1 de ${totalSteps}</p>
+    <label class="field">Nombre completo</label>
+    <input type="text" id="nombre" value="${state.data.nombre}">
+    <label class="field">Correo registrado en Hotmart</label>
+    <input type="email" id="email" value="${state.data.email}">
+    <p class="err" id="err">Completa todos los campos para continuar.</p>
+    <div class="nav">
+      <span></span>
+      <button class="btn" onclick="nextFromDatos()">Continuar</button>
+    </div>
+  `;
+}
+function nextFromDatos(){
+  const nombre = document.getElementById('nombre').value.trim();
+  const email = document.getElementById('email').value.trim();
+  if(!nombre || !email){
+    document.getElementById('err').style.display = 'block';
+    return;
+  }
+  state.data.nombre = nombre;
+  state.data.email = email;
+  state.step = 1;
+  render();
+}
+
+function renderCuestionario(){
+  let html = `<p class="step-label">Cuestionario de conocimientos</p>
+  <p class="step-hint">Paso 2 de ${totalSteps} · ${QUESTIONS.length} preguntas</p>`;
+  QUESTIONS.forEach((item, qi) => {
+    html += `<div class="q"><p class="qtext">${qi+1}. ${item.q}</p>`;
+    item.opts.forEach((opt, oi) => {
+      const sel = state.data.ans[qi] === oi ? 'selected' : '';
+      html += `<label class="opt ${sel}" onclick="selectAns(${qi},${oi})">
+        <input type="radio" name="q${qi}" ${sel?'checked':''}><span>${opt}</span></label>`;
+    });
+    html += `</div>`;
+  });
+  html += `<p class="err" id="err">Responde todas las preguntas para continuar.</p>
+    <div class="nav">
+      <button class="btn ghost" onclick="state.step=0;render()">Atrás</button>
+      <button class="btn" onclick="nextFromCuestionario()">Continuar</button>
+    </div>`;
+  app.innerHTML = html;
+}
+function selectAns(qi, oi){
+  state.data.ans[qi] = oi;
+  render();
+}
+function nextFromCuestionario(){
+  if(state.data.ans.includes(null)){
+    document.getElementById('err').style.display = 'block';
+    return;
+  }
+  state.step = 2;
+  render();
+}
+
+function renderCumplimiento(){
+  app.innerHTML = `
+    <p class="step-label">Cumplimiento y cierre</p>
+    <p class="step-hint">Paso 3 de ${totalSteps}</p>
+    <label class="field">¿Completaste todos los módulos del curso?</label>
+    <div class="yn">
+      <button class="${state.data.completoModulos===true?'sel':''}" onclick="setYN('completoModulos',true)">Sí</button>
+      <button class="${state.data.completoModulos===false?'sel':''}" onclick="setYN('completoModulos',false)">No</button>
+    </div>
+    <label class="field">¿Realizaste las actividades/tareas prácticas asignadas?</label>
+    <div class="yn">
+      <button class="${state.data.hizoTareas===true?'sel':''}" onclick="setYN('hizoTareas',true)">Sí</button>
+      <button class="${state.data.hizoTareas===false?'sel':''}" onclick="setYN('hizoTareas',false)">No</button>
+    </div>
+    <label class="field">Del 1 al 10, ¿qué tan preparado/a te sientes para aplicar lo aprendido?</label>
+    <div class="scale">
+      ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${state.data.preparacion===n?'sel':''}" onclick="setScale(${n})">${n}</button>`).join('')}
+    </div>
+    <label class="field">Cuéntanos un resultado o aprendizaje concreto que obtuviste con AX</label>
+    <textarea id="testimonio">${state.data.testimonio}</textarea>
+    <p class="err" id="err">Completa todos los campos para continuar.</p>
+    <div class="nav">
+      <button class="btn ghost" onclick="state.step=1;render()">Atrás</button>
+      <button class="btn" onclick="nextFromCumplimiento()">Enviar y ver resultado</button>
+    </div>
+  `;
+}
+function setYN(field, val){ state.data[field] = val; render(); }
+function setScale(n){ state.data.preparacion = n; render(); }
+function nextFromCumplimiento(){
+  state.data.testimonio = document.getElementById('testimonio').value.trim();
+  if(state.data.completoModulos===null || state.data.hizoTareas===null || state.data.preparacion===null || !state.data.testimonio){
+    document.getElementById('err').style.display = 'block';
+    return;
+  }
+  state.step = 3;
+  submitAndRender();
+}
+
+function calcScore(){
+  let correct = 0;
+  QUESTIONS.forEach((item, i) => { if(state.data.ans[i] === item.correct) correct++; });
+  return { correct, total: QUESTIONS.length, pct: correct/QUESTIONS.length };
+}
+
+function submitAndRender(){
+  const score = calcScore();
+  const requisitosOk = state.data.completoModulos === true && state.data.hizoTareas === true;
+  const aprobado = requisitosOk && score.pct >= PASS_THRESHOLD;
+
+  const ahora = new Date();
+  const fechaEvaluacion = ahora.toLocaleDateString('es-PE', {day:'2-digit', month:'2-digit', year:'numeric'});
+
+  const payload = {
+    timestamp: ahora.toISOString(),
+    fechaEvaluacion: fechaEvaluacion,
+    nombre: state.data.nombre,
+    email: state.data.email,
+    puntaje: `${score.correct}/${score.total}`,
+    porcentaje: Math.round(score.pct*100)+'%',
+    completoModulos: state.data.completoModulos ? 'Sí' : 'No',
+    hizoTareas: state.data.hizoTareas ? 'Sí' : 'No',
+    preparacion: state.data.preparacion,
+    testimonio: state.data.testimonio,
+    resultado: aprobado ? 'APROBADO' : 'NO APROBADO'
+  };
+
+  if(APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0){
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    }).catch(()=>{ /* silencioso: no bloquea la experiencia del estudiante */ });
+  }
+
+  renderResultado(score, aprobado);
+}
+
+function renderResultado(score, aprobado){
+  if(score === undefined){ score = calcScore(); aprobado = state.data.completoModulos && state.data.hizoTareas && score.pct >= PASS_THRESHOLD; }
+  const checkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="${aprobado?'#8FBFA9':'#E29280'}" stroke-width="2"><path d="${aprobado? 'M20 6L9 17l-5-5':'M18 6L6 18M6 6l12 12'}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  app.innerHTML = `
+    <div class="result">
+      <div class="seal">${checkIcon}</div>
+      <span class="score-tag ${aprobado?'pass':'fail'}">${aprobado ? 'Requisitos cumplidos' : 'Aún no cumples el mínimo'}</span>
+      <h2>${aprobado ? '¡Felicidades, '+state.data.nombre.split(' ')[0]+'!' : 'Casi lo logras, '+state.data.nombre.split(' ')[0]}</h2>
+      <p>${aprobado
+        ? 'Tus respuestas confirman tu aprendizaje del programa. Tu solicitud fue registrada y el equipo de Activos Xpress te enviará el certificado a tu correo en los próximos días.'
+        : 'Obtuviste ' + score.correct + ' de ' + score.total + ' respuestas correctas, y necesitamos que se cumplan los requisitos de módulos y tareas completadas. Te invitamos a repasar el contenido y volver a intentarlo.'}
+      </p>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
